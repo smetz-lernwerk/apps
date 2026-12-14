@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bohren & Drehzahl · MK10a · LernWerk</title>
+<meta name="claude:search" content="Lern-App zur Wiederholung: Bohren und Drehzahl. Stationen mit Aufgaben, Abschlusstest und Code zum Abschicken. Schlichte Lernkarten im Stil eines Arbeitsblatts.">
+<style>
+:root{--bg:#f3f2ee;--paper:#ffffff;--ink:#22211f;--muted:#6b6a64;--line:#c9c7bf;--soft:#efeee9;--red:#d23c3c;--redsoft:#f8d3d3;--ok:#2f7d32;--oksoft:#e3f1e0;--warn:#b26a00;--sel:#2b5fa6;--selsoft:#dce8f7}
+html[data-farbe="dunkel"],html[data-farbe="auto-dunkel"]{--bg:#1c1c1e;--paper:#2a2a2c;--ink:#f0efeb;--muted:#a8a69f;--line:#4a4946;--soft:#353537;--redsoft:#5a2626;--oksoft:#23402a;--ok:#7cc983;--selsoft:#24384f;--sel:#8db8ec;--red:#ef7a7a}
+html[data-farbe="gruen"]{--bg:#e4ede5;--paper:#f8fbf8;--ink:#1f2b22;--soft:#eaf1eb;--line:#bccbbf}
+html[data-farbe="warm"]{--bg:#f3e6e1;--paper:#fdf7f4;--ink:#2c2220;--soft:#f6ebe7;--line:#d6c3bc}
+html[data-farbe="blau"]{--bg:#e2eaf4;--paper:#f8fbff;--ink:#1c2633;--soft:#e9eff7;--line:#bfcbdb}
+html[data-farbe="salbei"]{--bg:#e1e7dc;--paper:#f5f7f2;--ink:#262b23;--soft:#e9ede5;--line:#c2cbbb}
+html[data-farbe="sand"]{--bg:#eee4d2;--paper:#fcf8ee;--ink:#2d271d;--soft:#f3ecdf;--line:#d4c8b2}
+html[data-farbe="lavendel"]{--bg:#e9e5f2;--paper:#f9f7fd;--ink:#26222f;--soft:#efecf6;--line:#cbc4da}
+html[data-farbe="nacht"]{--bg:#0f1624;--paper:#1a2333;--ink:#e6ebf2;--muted:#9aa6b8;--line:#344257;--soft:#222d40;--redsoft:#4d2430;--oksoft:#1f3b2c;--ok:#7cc983;--selsoft:#22385a;--sel:#8db8ec;--red:#ef7a7a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Century Gothic","CenturyGothic","URW Gothic","Avant Garde","Futura",Avenir,sans-serif}
+body{display:flex;justify-content:center}
+#app{width:100%;max-width:560px;height:100dvh;display:flex;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 8px}
+.brand{font-size:12px;color:var(--muted)}
+.rund{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.steps{display:flex;gap:4px;margin:0 2px 8px}
+.steps div{flex:1;text-align:center;font-size:10px;color:var(--muted)}
+.steps i{display:block;height:6px;border-radius:3px;background:var(--soft);border:1px solid var(--line);margin-bottom:3px}
+.steps .done i{background:var(--ok);border-color:var(--ok)}
+.steps .cur i{background:var(--ink);border-color:var(--ink)}
+.steps .cur{color:var(--ink);font-weight:bold}
+.paper{flex:1;min-height:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 13px 10px;overflow-y:auto;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:8px}
+.kicker{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+h1{font-size:22px;margin:0;line-height:1.2;font-weight:bold}
+h2{font-size:17px;margin:0;line-height:1.25;font-weight:bold}
+p{margin:0;font-size:15px;line-height:1.5}
+.box{border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;font-size:15px;line-height:1.5}
+.box.rot{border-color:var(--red)}
+.sym{display:inline-flex;width:20px;height:20px;border:1.5px solid var(--ink);align-items:center;justify-content:center;font-size:12px;margin-right:7px;vertical-align:-4px;flex:none}
+.s1{background:#7a7975;color:#fff}.s2{border-radius:50%;background:#dddcd6;color:#222}.s3{border-radius:10px;width:30px;background:#fff;color:#222}
+.op{font-weight:bold}
+.small{font-size:12px;color:var(--muted);line-height:1.4}
+footer{display:flex;gap:8px;padding-top:10px}
+.btn{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-size:16px;cursor:pointer;padding:6px 10px}
+.btn.main{background:var(--ink);color:var(--paper);font-weight:bold}
+.btn.klein{flex:0 0 auto;min-width:48px}
+.btn:active{transform:scale(.98)}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;padding:7px 10px;cursor:pointer}
+.opt .dot{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--muted);margin-top:1px}
+.opt.sel{border-color:var(--sel);background:var(--selsoft)}.opt.sel .dot{border:6px solid var(--sel)}
+.opt.richtig{border-color:var(--ok);background:var(--oksoft)}
+.opt.falsch{border-color:var(--red);background:var(--redsoft)}
+.liste{display:flex;flex-direction:column;gap:6px}
+.fb{border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.45;min-height:44px}
+.fb.ok{background:var(--oksoft);color:var(--ok);border:1px solid var(--ok)}
+.fb.no{background:var(--redsoft);border:1px solid var(--red)}
+.fb.leer{border:1px dashed transparent}
+.pool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:40px}
+.chip{border:1.5px solid var(--line);background:var(--soft);color:var(--ink);border-radius:9px;padding:7px 10px;font:inherit;font-size:14px;cursor:pointer;line-height:1.2}
+.chip.sel{border-color:var(--sel);background:var(--selsoft);box-shadow:0 0 0 2px var(--sel) inset}
+.slot{border:1.5px dashed var(--muted);border-radius:9px;min-height:40px;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;padding:4px 6px;cursor:pointer;background:var(--paper);line-height:1.2}
+.slot.voll{border-style:solid;border-color:var(--ink)}
+.slot.richtig{border-color:var(--ok);background:var(--oksoft)}
+.slot.falsch{border-color:var(--red);background:var(--redsoft)}
+.zeile{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;align-items:center;font-size:14px;line-height:1.3}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;font-size:14px}
+.tg{border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px;padding:8px 8px;cursor:pointer}
+.tg.sel{border-color:var(--sel);background:var(--selsoft)}
+.tg.richtig{border-color:var(--ok);background:var(--oksoft)}.tg.falsch{border-color:var(--red);background:var(--redsoft)}
+.ord{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer;line-height:1.35;width:100%}
+.ord .nr{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px dashed var(--muted);display:flex;align-items:center;justify-content:center;font-weight:bold}
+.ord.gesetzt .nr{border-style:solid;border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.ord.richtig{border-color:var(--ok);background:var(--oksoft)}.ord.falsch{border-color:var(--red);background:var(--redsoft)}
+.zahl{display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--ink);border-radius:12px;padding:12px;font-size:26px;font-weight:bold;cursor:pointer;background:var(--paper);color:var(--ink);width:100%;font-family:inherit}
+.zahl .ph{color:var(--muted);font-weight:normal;font-size:16px}
+.tab{width:100%;border-collapse:collapse;font-size:14px}
+.tab td,.tab th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.tab th{font-size:12px;color:var(--muted);font-weight:normal}
+.tab tr.hl td,.tab td.hl{color:var(--red);font-weight:bold}
+.tab.quer td{text-align:center;padding:5px 2px}.tab.quer th{white-space:normal;width:24%;line-height:1.2}
+.platte{border:2px solid var(--ink);border-radius:6px;padding:10px 6px 8px;background:var(--soft)}
+.prow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;text-align:center;font-size:12px}
+.loch{border-radius:50%;border:2px solid var(--ink);margin:4px auto 0;background:var(--paper)}
+.ovl{position:relative}
+.ovl svg{display:block;width:100%;height:auto}
+.ovl .slot{position:absolute;font-size:12px;min-height:34px;padding:2px 4px}
+svg text{font-family:inherit}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.mbox{background:var(--paper);color:var(--ink);border-radius:16px;padding:16px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
+.raeder{display:flex;justify-content:center;align-items:center;gap:6px;position:relative}
+.rad{height:150px;width:52px;overflow-y:scroll;scroll-snap-type:y mandatory;border:1.5px solid var(--line);border-radius:10px;scrollbar-width:none;background:var(--soft)}
+.rad::-webkit-scrollbar{display:none}
+.rad div{height:50px;display:flex;align-items:center;justify-content:center;font-size:26px;scroll-snap-align:center}
+.rad .pad{scroll-snap-align:none}
+.rad.blass div{color:var(--muted)}
+.fenster{position:absolute;left:0;right:0;top:50px;height:50px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);pointer-events:none}
+.komma{font-size:30px;font-weight:bold}
+.farben{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fk{border:1.5px solid var(--line);border-radius:10px;padding:6px;font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;gap:5px;align-items:center;background:transparent;color:var(--ink)}
+.fk.sel{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel) inset}
+.fk span{display:block;width:100%;height:28px;border-radius:6px;border:1px solid rgba(0,0,0,.15)}
+.codebox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;border:1.5px solid var(--ink);border-radius:10px;padding:10px;user-select:all;-webkit-user-select:all;background:var(--soft)}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.bar i b{display:block;height:100%;background:var(--ok)}
+input.name{width:100%;font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink)}
+.err{color:var(--red);font-size:13px;min-height:18px}
+.tipp{font-size:13px;color:var(--muted)}
+@media (min-width:900px) and (min-height:700px){#app{zoom:1.15;height:calc(100dvh / 1.15);max-width:600px}}
+.ovl{width:100%;max-width:calc(32vh * 1.565);margin:0 auto}
+
+.cat.c3{grid-template-columns:minmax(0,1fr) auto auto auto}
+.liste.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bruch{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25;margin:0 2px}
+.bruch span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.bruch span:last-child{padding:0 4px}
+.steps div{font-size:9px}
+.tab td svg{display:block;width:100%;height:auto}
+.box .small{display:inline}
+.codebox.kurz{font-size:10px;line-height:1.3;max-height:80px;overflow:hidden;padding:7px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="brand">LernWerk · S. Metz</span>
+    <span style="display:flex;gap:8px">
+      <button class="rund" id="btnCode" aria-label="Mein Code" title="Mein Code"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></button>
+      <button class="rund" id="btnFarbe" aria-label="Farbe wählen" title="Farbe wählen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21a9 9 0 1 1 0-18c4.97 0 9 3.58 9 8 0 2.21-1.79 4-4 4h-1.8a1.8 1.8 0 0 0-1.27 3.07A1.8 1.8 0 0 1 12 21z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16.5" cy="10.5" r="1.2"/></svg></button>
+    </span>
+  </header>
+  <div class="steps" id="steps"></div>
+  <main class="paper" id="seite"></main>
+  <footer id="fuss"></footer>
+</div>
+<div id="modal"></div>
+<script>/* qrcode-generator (c) Kazuhiko Arase, MIT */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+
+<script>
+"use strict";
+/* ===================== Grunddaten ===================== */
+const STATIONEN=["Körnen","Spannen","Zentrieren","Der Spiralbohrer","Schaft & Aufnahme","Bohrer & Werkstoff","Drehzahl rechnen","Drehzahl-Diagramm","Späne & Sicherheit","Abschlusstest","★ Bohr-Diagnose"];
+const KURZ=["1","2","3","4","5","6","7","8","9","Test","★"];
+const NST=9,ST_TEST=9,ST_ZUS=10,TESTN=12;
+const KEY="lw-bohren-mk10a-v1";
+const FRIST="Montag, 14.12., 9:40 Uhr";
+const NREIHE=[11.2,14,18,22.4,28,35.5,45,56,71,90,112,140,180,224,280,355,450,560,710,900,1120,1400,1800,2240,2800,3550,4500,5600];
+const fmt=(x,dez)=>{const f=Math.pow(10,dez==null?2:dez);return (Math.round(x*f)/f).toString().replace(".",",");};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/(\d) (mm|m\/min|1\/min|°)/g,"$1 $2");}
+const vc=(t)=>`v<sub>c</sub>${t||""}`;
+
+/* ===================== Grafiken ===================== */
+function svgKoernen(){
+  const platte=(x)=>`<rect x="${x}" y="92" width="130" height="28" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.4"/><line x1="${x+40}" y1="92" x2="${x+90}" y2="92" stroke="var(--red)" stroke-width="1"/><line x1="${x+65}" y1="86" x2="${x+65}" y2="98" stroke="var(--red)" stroke-width="1"/>`;
+  const koerner=(cx,rot)=>`<g transform="rotate(${rot} ${cx} 92)"><rect x="${cx-4}" y="24" width="8" height="54" rx="1.5" fill="#b9b8b2" stroke="var(--ink)"/><path d="M${cx-4} 78 L${cx} 92 L${cx+4} 78 Z" fill="#b9b8b2" stroke="var(--ink)"/></g>`;
+  return `<svg viewBox="0 0 320 135" role="img" aria-label="Körner erst schräg, dann senkrecht">${platte(10)}${koerner(75,-28)}<text x="75" y="132" font-size="11" text-anchor="middle" fill="var(--ink)">1 · schräg ansetzen</text>
+  ${platte(180)}${koerner(245,0)}<rect x="226" y="6" width="38" height="12" rx="2" fill="var(--ink)"/><rect x="262" y="9" width="40" height="6" rx="2" fill="#9a8466" stroke="var(--ink)" stroke-width=".8"/><text x="245" y="132" font-size="11" text-anchor="middle" fill="var(--ink)">2 · senkrecht, 1 Schlag</text></svg>`;
+}
+function svgBohrer(){
+  let fl="";for(let x=112;x<262;x+=34){fl+=`<polygon points="${x},83 ${x+15},83 ${Math.min(x+33,280)},117 ${x+18},117" fill="#9a9993" stroke="var(--ink)" stroke-width=".8"/>`;}
+  const tip=`<polygon points="280,83 290,100 280,117" fill="#b9b8b2" stroke="var(--ink)" stroke-width="1.2"/><line x1="280" y1="83" x2="290" y2="100" stroke="var(--red)" stroke-width="2.2"/>`;
+  const arc=`<path d="M282.9 92.1 A9 9 0 0 0 282.9 107.9" fill="none" stroke="var(--red)" stroke-width="1.6"/>`;
+  const lead=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width=".8"/><circle cx="${x2}" cy="${y2}" r="2" fill="var(--ink)"/>`;
+  return `<svg viewBox="0 0 360 200" role="img" aria-label="Spiralbohrer von der Seite">
+  <rect x="20" y="85" width="92" height="30" fill="#c9c8c2" stroke="var(--ink)" stroke-width="1.2"/>
+  <rect x="110" y="83" width="170" height="34" fill="#b9b8b2" stroke="var(--ink)" stroke-width="1.2"/>${fl}
+  <line x1="110" y1="85.5" x2="280" y2="85.5" stroke="var(--ink)" stroke-width=".6"/>${tip}${arc}
+  <line x1="10" y1="100" x2="305" y2="100" stroke="var(--ink)" stroke-width=".6" stroke-dasharray="9 3 2 3"/>
+  ${lead(151,36,180,100)}${lead(238,36,238,84)}${lead(319,36,286,92)}${lead(61,164,61,112)}${lead(308,164,281,100)}</svg>`;
+}
+function svgZentrier(v){
+  const kx=v==="gerade"?80:93;
+  const bohr=v==="gerade"?`<line x1="80" y1="35" x2="80" y2="127" stroke="#8d8c86" stroke-width="5"/>`:`<path d="M80 35 Q80 98 ${kx} 127" fill="none" stroke="#8d8c86" stroke-width="5"/>`;
+  return `<svg viewBox="0 0 160 170" role="img" aria-label="Dünner Bohrer in der Körnung"><rect x="60" y="4" width="40" height="31" rx="3" fill="#c9c8c2" stroke="var(--ink)"/>
+  <rect x="20" y="120" width="120" height="40" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.3"/><path d="M${kx-9} 120 L${kx} 129 L${kx+9} 120" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/>
+  ${bohr}<line x1="80" y1="0" x2="80" y2="168" stroke="var(--red)" stroke-width="1" stroke-dasharray="7 3 2 3"/><text x="104" y="16" font-size="10" fill="var(--muted)">Bohrspindel</text><text x="24" y="150" font-size="10" fill="var(--muted)">Werkstück</text></svg>`;
+}
+function svgSchaft(t){
+  let fl="";for(let x=74;x<146;x+=18){fl+=`<polygon points="${x},20 ${x+8},20 ${x+17},40 ${x+9},40" fill="#9a9993"/>`;}
+  const body=`<rect x="70" y="20" width="76" height="20" fill="#b9b8b2" stroke="var(--ink)"/>${fl}<polygon points="146,20 152,30 146,40" fill="#b9b8b2" stroke="var(--ink)"/>`;
+  let s="";
+  if(t==="zyl")s=`<rect x="12" y="21" width="58" height="18" fill="#c9c8c2" stroke="var(--ink)"/>`;
+  if(t==="kegel")s=`<polygon points="12,24 70,18 70,42 12,36" fill="#d7b46a" stroke="var(--ink)"/><rect x="4" y="26" width="8" height="8" fill="#d7b46a" stroke="var(--ink)"/>`;
+  if(t==="drei")s=`<rect x="12" y="21" width="58" height="18" fill="#c9c8c2" stroke="var(--ink)"/><polygon points="12,25 46,25 50,30 46,35 12,35" fill="#a9a8a2" stroke="var(--ink)" stroke-width=".8"/>`;
+  return `<svg viewBox="0 0 160 60" role="img" aria-label="Bohrerschaft">${s}${body}</svg>`;
+}
+function svgSpitze(w,steig){
+  const dx=w===130?6:8;let fl="";const sh={flach:5,mittel:13,steil:24}[steig];
+  for(let x=14-sh;x<120;x+=17){fl+=`<polygon points="${x+sh},22 ${x+sh+7},22 ${x+7},48 ${x},48" fill="#8d8c86"/>`;}
+  return `<svg viewBox="4 2 148 72" role="img" aria-label="Bohrer mit ${w} Grad Spitzenwinkel, Drall ${steig}"><defs><clipPath id="cb${w}${steig}"><rect x="10" y="22" width="110" height="26"/></clipPath></defs><rect x="10" y="22" width="110" height="26" fill="#c3c2bc" stroke="var(--ink)"/><g clip-path="url(#cb${w}${steig})">${fl}</g><rect x="10" y="22" width="110" height="26" fill="none" stroke="var(--ink)"/><polygon points="120,22 ${120+dx+7},35 120,48" fill="#c3c2bc" stroke="var(--ink)"/><text x="126" y="16" font-size="15" font-weight="bold" fill="var(--red)" text-anchor="middle">${w}°</text><text x="65" y="68" font-size="14" font-weight="bold" fill="var(--ink)" text-anchor="middle">Drall ${steig}</text></svg>`;
+}
+function svgSpaene(v){
+  if(v==="ok"){let s="";[[40,40],[95,30],[150,48],[70,80],[130,88],[190,72]].forEach(([x,y],i)=>{s+=`<path d="M${x} ${y} c 12 -14 24 6 12 14 c -12 8 -22 -10 -8 -18 c 14 -8 26 8 14 18 c -12 10 -26 -4 -16 -14" fill="none" stroke="#8d8c86" stroke-width="3" stroke-linecap="round"/>`;});
+    return `<svg viewBox="0 0 230 110" role="img" aria-label="Späne">${s}</svg>`;}
+  let s="";for(let i=0;i<22;i++){const x=15+(i*37)%200,y=18+(i*23)%80,r=(i*47)%180;s+=`<rect x="${x}" y="${y}" width="${10+(i%3)*4}" height="6" rx="2" fill="${["#3d4f9a","#5a3f8f","#2d6a8f","#6b4aa0"][i%4]}" transform="rotate(${r} ${x} ${y})"/>`;}
+  return `<svg viewBox="0 0 230 110" role="img" aria-label="Späne">${s}</svg>`;
+}
+const BILD={koernen:svgKoernen,bohrer:svgBohrer,zentRechts:()=>svgZentrier("rechts"),zentGerade:()=>svgZentrier("gerade"),spaeneBlau:()=>svgSpaene("blau"),spaeneOk:()=>svgSpaene("ok")};
+
+/* Drehzahl-Diagramm (doppelt logarithmisch) */
+function svgDiagramm(o){
+  o=o||{};const L=Math.log10,D0=3,D1=60,V0=5,V1=100,x0=34,x1=306,y0=26,y1=262;
+  const X=d=>x0+(L(d)-L(D0))/(L(D1)-L(D0))*(x1-x0),Y=v=>y1-(L(v)-L(V0))/(L(V1)-L(V0))*(y1-y0);
+  let g="";
+  [3,4,5,6,7,8,9,10,15,20,30,40,50,60].forEach(d=>{g+=`<line x1="${X(d)}" y1="${y0}" x2="${X(d)}" y2="${y1}" stroke="var(--line)" stroke-width=".5"/>`;});
+  [5,6,7,8,9,10,12,14,16,18,20,25,30,40,50,60,70,80,90,100].forEach(v=>{g+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${v===25||v===50?.9:.5}"/>`;});
+  [3,4,5,6,8,10,14,20,30,40,60].forEach(d=>{g+=`<text x="${X(d)}" y="${y1+11}" font-size="8.5" text-anchor="middle" fill="var(--ink)">${d}</text>`;});
+  [5,10,15,20,25,30,40,50,70,100].forEach(v=>{g+=`<text x="${x0-3}" y="${Y(v)+3}" font-size="8.5" text-anchor="end" fill="var(--ink)">${v}</text>`;});
+  let n="";
+  NREIHE.forEach(nn=>{const k=Math.PI*nn/1000;const da=Math.max(D0,V0/k),db=Math.min(D1,V1/k);if(da>=db)return;
+    n+=`<line x1="${X(da)}" y1="${Y(k*da)}" x2="${X(db)}" y2="${Y(k*db)}" stroke="var(--ink)" stroke-width=".8"/>`;
+    const oben=db<D1;const lab=String(nn).replace(".",",");
+    n+=oben?`<text x="${X(db)}" y="${y0-3}" font-size="8" text-anchor="middle" fill="var(--ink)">${lab}</text>`:`<text x="${x1+3}" y="${Y(k*db)+3}" font-size="8" fill="var(--ink)">${lab}</text>`;});
+  let p="";
+  if(o.d){const px=X(o.d),py=Y(o.v);
+    if(o.hilf)p+=`<line x1="${px}" y1="${y1}" x2="${px}" y2="${py}" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="4 2"/><line x1="${x0}" y1="${py}" x2="${px}" y2="${py}" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="4 2"/>`;
+    if(o.punkt)p+=`<circle cx="${px}" cy="${py}" r="4.5" fill="var(--red)"/>`;}
+  return `<svg viewBox="0 0 345 290" role="img" aria-label="Drehzahl-Diagramm"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>${g}${n}${p}
+  <text x="${(x0+x1)/2}" y="${y1+24}" font-size="9" text-anchor="middle" fill="var(--ink)">Durchmesser d in mm →</text>
+  <text x="9" y="${(y0+y1)/2}" font-size="9" text-anchor="middle" fill="var(--ink)" transform="rotate(-90 9 ${(y0+y1)/2})">Schnittgeschwindigkeit v in m/min →</text>
+  <text x="${x1+3}" y="${y0-12}" font-size="8" fill="var(--muted)">n in 1/min</text></svg>`;
+}
+
+/* ===================== Aufgaben ===================== */
+const T={};
+function add(id,def){def.id=id;T[id]=def;}
+// ---- Station 1 Körnen
+add("1a",{st:0,type:"order",pts:5,sym:2,op:"Bringe in die Reihenfolge",q:"So körnst du den Mittelpunkt der Bohrung. Tipp die Schritte in der richtigen Reihenfolge an.",
+  items:["Körner schräg ansetzen, um den Mittelpunkt genau zu finden","Körner senkrecht stellen","Nur einen Schlag mit dem Hammer auf den Körner","Körnung kontrollieren, eventuell korrigieren","Körnung vertiefen"],
+  tipp:"Erst finden (schräg), dann aufrichten, dann nur einmal schlagen – und erst nach der Kontrolle vertiefen."});
+add("1b",{st:0,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Warum wird der Mittelpunkt einer Bohrung vor dem Bohren gekörnt?",
+  opts:["Damit der Bohrer genau dort ansetzt und nicht verläuft","Damit der Bohrer weniger warm wird","Damit man weniger Kühlmittel braucht","Damit die Bohrung glatter wird"],ok:0,tipp:"Was macht die Bohrerspitze in der kleinen Vertiefung?"});
+add("1c",{st:0,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Wie oft schlägst du beim Körnen zuerst mit dem Hammer?",
+  opts:["Einmal, dann kontrollieren und erst danach vertiefen","So oft, bis die Körnung tief ist","Dreimal kräftig hintereinander","Gar nicht – man drückt nur"],ok:0,tipp:"Eine falsche Körnung kannst du nur korrigieren, solange sie noch klein ist."});
+// ---- Station 2 Spannen
+add("2a",{st:1,type:"cat",pts:4,sym:3,op:"Beurteile",q:"Ein kleines Werkstück soll an der Ständerbohrmaschine gebohrt werden. Richtig oder falsch?",
+  cats:["richtig","falsch"],items:[["Im Maschinenschraubstock spannen, den Schraubstock mit Spannpratzen sichern",0],["Mit der Hand gut festhalten",1],["Mit Handschuhen festhalten, damit man sich nicht schneidet",1],["Einfach auf den Bohrtisch legen, das reicht",1]],
+  tipp:"Das Werkstück muss gegen Mitdrehen gesichert sein – und Handschuhe können vom Bohrer erfasst werden."});
+add("2b",{st:1,type:"mc",pts:1,sym:3,op:"Begründe",q:"Warum muss das Werkstück beim Bohren gegen Mitdrehen gesichert sein?",
+  opts:["Ein mitdrehendes Werkstück kann dich schwer verletzen","Damit die Bohrung größer wird","Damit der Bohrer schneller schneidet","Das ist nur bei Aluminium nötig"],ok:0,tipp:"Was passiert, wenn der Bohrer hakt und das Teil mitreißt?"});
+// ---- Station 3 Zentrieren
+add("3a",{st:2,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Du hast keinen Zentrierbohrer. Womit zentrierst du die große Bohrung Ø 22,5 mm?",
+  opts:["Mit einem dünnen Bohrer (z. B. Ø 4 mm), der in die Körnung gleitet","Gleich mit dem großen Bohrer anbohren","Mit einer Feile","Mit einem Senker"],ok:0,tipp:"Ein dünner Bohrer ist biegsam und findet von selbst in die Körnung."});
+add("3b",{st:2,type:"cat",pts:4,sym:3,op:"Ordne zu",q:"Damit das Zentrieren mit dem dünnen Bohrer klappt: Was ist nötig, was nicht?",
+  cats:["nötig","nicht nötig"],items:[["Die Körnung ist so groß, dass sie die Querschneide des Bohrers aufnimmt",0],["Der Bohrer ist nicht zu dick, damit er sich verbiegen kann",0],["Die Drehzahl ist sehr hoch",1],["Das Werkstück liegt lose auf dem Tisch",1]],
+  tipp:"Der Bohrer muss sich in die Körnung ziehen lassen – und das Werkstück muss sich dabei ausrichten lassen."});
+add("3c",{st:2,type:"mc",pts:1,sym:3,op:"Beurteile",bild:"zentRechts",q:"Du senkst die Bohrspindel ab. Der dünne Bohrer verbiegt sich nach rechts in die Körnung. Was tust du?",
+  opts:["Das Werkstück nach links verschieben, bis der Bohrer gerade in die Körnung gleitet","Das Werkstück nach rechts verschieben","Fester drücken, dann wird er gerade","Nichts – so ist es zentriert"],ok:0,
+  tipp:"Die Körnung liegt rechts neben der roten Achse. Wohin muss sie, damit sie genau unter der Spindel ist?"});
+add("3d",{st:2,type:"mc",pts:1,sym:2,op:"Kreuze an",bild:"zentGerade",q:"Woran erkennst du, dass die Bohrung zentriert ist?",
+  opts:["Der Bohrer gleitet in die Körnung, ohne sich zu verbiegen","Der Bohrer verbiegt sich leicht","Die Späne werden blau","Die Maschine wird lauter"],ok:0,tipp:"Schau auf das Bild: Bohrer, Achse und Körnung liegen auf einer Linie."});
+// ---- Station 4 Spiralbohrer
+add("4a",{st:3,type:"mc",pts:1,sym:1,op:"Kreuze an",q:"Welche Grundform hat die Hauptschneide eines Bohrers?",opts:["Keil","Kugel","Kreis","Würfel"],ok:0,tipp:"Jede Schneide – Meißel, Messer, Drehmeißel – hat dieselbe Grundform."});
+add("4b",{st:3,type:"assign",layout:"svg",bild:"bohrer",pts:5,sym:1,op:"Beschrifte",q:"Erst den Begriff antippen, dann das Feld am Bohrer.",
+  slots:[{a:"Spannut",x:30,y:1,w:24},{a:"Führungs­fase",x:55,y:1,w:22},{a:"Haupt­schneide",x:77,y:1,w:23},{a:"Schaft",x:5,y:81,w:24},{a:"Spitzen­winkel",x:72,y:81,w:27}],
+  chips:["Spannut","Führungs­fase","Haupt­schneide","Schaft","Spitzen­winkel","Kegel­hülse"],
+  tipp:"Die Spannut ist die gewundene Rille. Die Führungsfase läuft außen am Rand mit. Der Spitzenwinkel liegt zwischen den beiden Hauptschneiden."});
+add("4c",{st:3,type:"assign",layout:"liste",pts:4,sym:2,op:"Ordne zu",q:"Welche Aufgabe hat welcher Teil des Spiralbohrers?",
+  slots:[{a:"Zerspanungsarbeit",lab:"Hauptschneiden"},{a:"Bohrung glätten",lab:"Nebenschneiden"},{a:"Eindringen ermöglichen",lab:"Freiwinkel"},{a:"Späne abführen",lab:"Spannut"}],
+  chips:["Zerspanungsarbeit","Bohrung glätten","Eindringen ermöglichen","Späne abführen","Bohrer kühlen"],
+  tipp:"Die Hauptschneiden machen die Arbeit, die Nebenschneiden sitzen außen an der Bohrungswand."});
+add("4d",{st:3,type:"mc",pts:1,sym:3,op:"Begründe",q:"Warum macht eine große Querschneide bei harten Werkstoffen Probleme?",
+  opts:["Sie schabt nur und schneidet nicht – der Bohrer dringt schwer ein","Sie schneidet zu schnell","Sie macht die Bohrung zu groß","Sie bricht sofort ab"],ok:0,tipp:"Die Querschneide sitzt in der Mitte – dort ist kaum Schnittgeschwindigkeit."});
+add("4e",{st:3,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Was kannst du gegen das Problem mit der Querschneide tun?",
+  opts:["Mit einem Bohrer mit kleinerem Durchmesser vorbohren","Die Drehzahl verdoppeln","Fester drücken","Ohne Kühlung bohren"],ok:0,tipp:"Wenn in der Mitte schon ein Loch ist, muss die Querschneide nichts mehr schaben."});
+// ---- Station 5 Schaft & Aufnahme
+add("5a",{st:4,type:"assign",layout:"bild",pts:3,sym:1,op:"Benenne",q:"Welcher Schaft ist das?",
+  slots:[{a:"Dreikantschaft",svg:"drei"},{a:"Kegelschaft",svg:"kegel"},{a:"Zylinderschaft",svg:"zyl"}],chips:["Dreikantschaft","Kegelschaft","Zylinderschaft","Vierkantschaft"],
+  tipp:"Der Kegelschaft wird nach hinten dünner und hat hinten einen Lappen. Der Dreikantschaft hat Flächen angeschliffen."});
+add("5b",{st:4,type:"cat",pts:3,sym:2,op:"Ordne zu",q:"Wo wird der Bohrer eingespannt?",cats:["Bohrfutter","Bohrspindel"],
+  items:[["Zylinderschaft (kleinere Durchmesser)",0],["Kegelschaft (große Durchmesser)",1],["Dreikantschaft (große Drehmomente)",0]],
+  tipp:"Nur der Kegelschaft kommt ohne Bohrfutter direkt in den Innenkegel der Spindel."});
+add("5c",{st:4,type:"mc",pts:1,sym:3,op:"Begründe",q:"Wodurch überträgt die Bohrspindel das hohe Drehmoment auf einen Bohrer mit Kegelschaft?",
+  opts:["Durch die Reibkraft – die Vorschubkraft presst den Kegel in den Innenkegel","Durch eine Schraube","Durch Magnetkraft","Durch Kleber"],ok:0,tipp:"Je fester du beim Bohren drückst, desto fester sitzt der Kegel."});
+add("5d",{st:4,type:"assign",layout:"liste",pts:4,sym:2,op:"Ordne zu",q:"An der Bohrmaschine liegen diese Werkzeuge. Wofür nimmst du sie?",
+  slots:[{a:"Austreiber",lab:"Bohrfutter oder Kegelschaft-Bohrer aus der Spindel lösen"},{a:"Konuswischer",lab:"Innenkegel der Bohrspindel auswischen"},{a:"Pinsel",lab:"Bohrspäne entfernen – nur bei Stillstand"},{a:"Kegelhülse",lab:"Kegelschaft an den Innenkegel der Spindel anpassen"}],
+  chips:["Austreiber","Konuswischer","Pinsel","Kegelhülse","Körner"],tipp:"„Konus“ heißt Kegel. Der Austreiber treibt den Kegel aus der Spindel heraus."});
+add("5e",{st:4,type:"mc",pts:1,sym:3,op:"Beurteile",q:"Was passiert, wenn Schmutz oder Späne in der Kegelaufnahme sind?",
+  opts:["Es wird weniger Drehmoment übertragen, Kegel und Schaft können beschädigt werden","Der Bohrer läuft ruhiger","Der Bohrer wird schärfer","Nichts – Schmutz stört nicht"],ok:0,tipp:"Der Kegel hält nur durch Reibung, wenn er satt anliegt."});
+// ---- Station 6 Bohrer & Werkstoff
+add("6a",{st:5,type:"assign",layout:"bild",pts:3,sym:2,op:"Ordne zu",q:"Für welchen Werkstoff ist welcher Bohrer gedacht? Die beiden 118°-Bohrer erkennst du am Drall.",
+  slots:[{a:"Aluminium",svg:"130s",cap:"Keilwinkel klein"},{a:"Baustahl",svg:"118m",cap:"Keilwinkel mittel"},{a:"Stahlguss",svg:"118f",cap:"Keilwinkel groß"}],chips:["Aluminium","Baustahl","Stahlguss","Glas"],
+  tipp:"Weicher Werkstoff → steiler Drall, spitzer Keil (kleiner Keilwinkel). Harter Werkstoff → flacher Drall, stabiler Keil (großer Keilwinkel). Nur der Alu-Bohrer hat 130°."});
+add("6b",{st:5,type:"cat",pts:3,sym:2,op:"Ordne zu",q:"Welchen Keilwinkel braucht der Bohrer für diesen Werkstoff?",cats:["klein","mittel","groß"],
+  items:[["Aluminium",0],["Baustahl",1],["Stahlguss",2]],tipp:"Je härter der Werkstoff, desto stabiler (größer) muss der Keil sein."});
+add("6c",{st:5,type:"mc",pts:1,sym:3,op:"Begründe",q:"Warum braucht der Bohrer für harte Werkstoffe wie Stahlguss einen großen Keilwinkel?",
+  opts:["Die Schneide ist stabiler und bricht nicht so leicht aus","Damit er schneller in den Werkstoff eindringt","Damit die Späne länger werden","Weil er dann weniger kostet"],ok:0,tipp:"Ein dünner, spitzer Keil schneidet leicht – aber hält er hartem Werkstoff stand?"});
+// ---- Station 7 Drehzahl rechnen
+add("7a",{st:6,type:"assign",layout:"formel",pts:2,sym:1,op:"Stelle die Formel auf",q:"Bau die Formel für die Drehzahl n zusammen.",
+  slots:[{a:"1000 · vc"},{a:"π · d"}],chips:["1000 · vc","π · d","vc · d","1000 · π"],tipp:"Oben steht die Schnittgeschwindigkeit (mal 1000, weil m in mm umgerechnet wird), unten der Umfang π · d."});
+add("7b",{st:6,type:"num",pts:2,sym:2,op:"Berechne",gen:"fix22"});
+add("7c",{st:6,type:"num",pts:2,sym:2,op:"Berechne",gen:"n25"});
+add("7d",{st:6,type:"num",pts:2,sym:2,op:"Berechne",gen:"nvar"});
+add("7e",{st:6,type:"mc",pts:1,sym:3,op:"Beurteile",q:"Der Bohrerdurchmesser wird größer, vc bleibt gleich. Was passiert mit der Drehzahl?",opts:["Sie wird kleiner","Sie wird größer","Sie bleibt gleich","Sie wird null"],ok:0,tipp:"d steht in der Formel unten im Bruch."});
+add("7f",{st:6,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Der Stahl ist härter und fester. Was machst du mit der Schnittgeschwindigkeit?",opts:["verringern","erhöhen","verdoppeln","gleich lassen"],ok:0,tipp:"Harter Werkstoff, mehr Wärme an der Schneide …"});
+add("7g",{st:6,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Bohrmaschine mit Riemenantrieb und stufenloser Verstellung: Wann darfst du die Drehzahl verstellen?",opts:["Nur bei laufender Maschine","Nur bei Stillstand","Nur mit eingespanntem Werkstück","Nie"],ok:0,tipp:"Die stufenlose Verstellung verschiebt den Riemen auf den Scheiben – das geht nur, wenn er läuft."});
+// ---- Station 8 Diagramm
+add("8a",{st:7,type:"mc",pts:2,sym:2,op:"Lies ab",grid:true,diag:{d:22.5,v:25,hilf:true,punkt:true},q:"Aufbohren auf Ø 22,5 mm mit vc = 25 m/min. Welche Drehzahl liest du ab?",
+  opts:["355 1/min","450 1/min","280 1/min","560 1/min"],ok:0,tipp:"Folge der roten Linie zum Punkt. Welche schräge Linie geht genau durch den Punkt? Die Zahl steht am Ende der Linie."});
+add("8b",{st:7,type:"mc",pts:2,sym:3,op:"Lies ab",grid:true,diag:{},q:"Jetzt ohne Hilfslinien: d = 14 mm, vc = 25 m/min. Welche Drehzahl liest du ab?",
+  opts:["560 1/min","710 1/min","450 1/min","355 1/min"],ok:0,tipp:"Unten bei 14 senkrecht hoch, links bei 25 waagrecht rüber. Wo sich beide treffen, liegt die Linie – rechne zur Kontrolle: 1000 · 25 ÷ (π · 14)."});
+add("8c",{st:7,type:"mc",pts:1,sym:3,op:"Entscheide",q:"Du hast n = 796 1/min berechnet. Die Maschine hat die Stufen 560 · 710 · 900 · 1120 1/min. Welche stellst du ein?",
+  opts:["710 1/min – die nächstkleinere Stufe","900 1/min – die nächstgrößere Stufe","1120 1/min – lieber schneller","560 1/min – möglichst langsam"],ok:0,
+  tipp:"Mit der höheren Stufe wäre die Schnittgeschwindigkeit zu groß – der Bohrer wird zu heiß. Darum die nächstkleinere."});
+// ---- Station 9 Späne & Sicherheit
+add("9a",{st:8,type:"mc",pts:1,sym:3,op:"Beurteile",bild:"spaeneBlau",q:"Beim Bohren entstehen kurze, blau angelaufene Späne. Wie beurteilst du das?",
+  opts:["Nicht in Ordnung – die Späne sind überhitzt","In Ordnung – so soll es sein","In Ordnung, wenn der Bohrer neu ist","Egal, Späne sind Abfall"],ok:0,tipp:"Blau läuft Stahl an, wenn er sehr heiß wird."});
+add("9b",{st:8,type:"cat",pts:5,sym:3,op:"Ordne zu",q:"Was kann die Ursache für überhitzte, blaue Späne sein?",cats:["Ursache","keine Ursache"],
+  items:[["Keine oder zu wenig Kühlung",0],["Zu hohe Drehzahl oder zu große Vorschubkraft",0],["Bohrer falsch nachgeschliffen, Freiwinkel zu klein",0],["Zu viel Kühlung",1],["Zu niedrige Drehzahl",1]],
+  tipp:"Alles, was mehr Reibung und Wärme an der Schneide macht, ist eine Ursache."});
+add("9c",{st:8,type:"cat",pts:6,sym:2,op:"Beurteile",q:"Arbeits- und Sicherheitsregeln beim Bohren: richtig oder falsch?",cats:["richtig","falsch"],
+  items:[["Niemals Handschuhe beim Bohren tragen",0],["Späne nur bei stillstehendem Bohrer mit dem Pinsel entfernen",0],["Arbeitskleidung, die gut anliegt und enge Ärmel hat",0],["Schutzbrille tragen, alle Schutzvorrichtungen angebracht",0],["Späne mit der Hand wegwischen, wenn es schnell gehen muss",1],["Auf festen Sitz und Rundlauf des Bohrers achten",0]],
+  tipp:"Alles, was der drehende Bohrer erfassen kann (Hand, Handschuh, weite Ärmel), ist gefährlich."});
+add("9d",{st:8,type:"mc",pts:1,sym:3,op:"Begründe",q:"Warum wird die Bohrung nach dem Bohren beidseitig mit einem Senker angesenkt?",
+  opts:["Um den Grat zu entfernen – Verletzungsgefahr","Damit sie schöner glänzt","Damit sie kleiner wird","Damit das Gewinde hält"],ok:0,tipp:"Fahr in Gedanken mit dem Finger über eine frisch gebohrte Kante."});
+// ---- Test-Pool
+add("t1",{st:ST_TEST,type:"mc",pts:1,sym:1,op:"Kreuze an",q:"Wie setzt du den Körner am Anfang an?",opts:["Erst schräg, um den Mittelpunkt genau zu treffen, dann senkrecht","Gleich senkrecht und mehrmals fest draufschlagen","Mit dem Hammer schräg von der Seite","Immer flach auf das Werkstück"],ok:0});
+add("t2",{st:ST_TEST,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Wie sicherst du ein kleines Werkstück an der Ständerbohrmaschine?",opts:["Im Maschinenschraubstock spannen, den Schraubstock mit Spannpratzen sichern","Mit Handschuhen festhalten","Mit der Hand gut festhalten","Auf den Bohrtisch legen, das reicht"],ok:0});
+add("t3",{st:ST_TEST,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Was muss für das Zentrieren mit dem dünnen Bohrer gegeben sein?",opts:["Die Körnung muss so groß sein, dass sie die Querschneide des Bohrers aufnimmt","Das Werkstück muss lose liegen","Der Bohrer muss möglichst dick sein","Die Drehzahl muss sehr hoch sein"],ok:0});
+add("t4",{st:ST_TEST,type:"mc",pts:1,sym:1,op:"Kreuze an",q:"Welche Aufgabe haben die Hauptschneiden?",opts:["Sie übernehmen die Zerspanungsarbeit","Sie führen den Bohrer","Sie halten den Bohrer im Futter","Sie kühlen die Bohrung"],ok:0});
+add("t5",{st:ST_TEST,type:"mc",pts:1,sym:1,op:"Kreuze an",q:"Welche Aufgabe haben die Nebenschneiden?",opts:["Sie glätten die Bohrung","Sie transportieren das Kühlmittel","Sie zentrieren den Bohrer","Sie brechen die Späne"],ok:0});
+add("t6",{st:ST_TEST,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Wozu braucht der Bohrer einen Freiwinkel?",opts:["Damit die Schneide in das Werkstück eindringen kann","Damit er sich nicht abnutzt","Damit er schöner aussieht","Damit er weniger kostet"],ok:0});
+add("t7",{st:ST_TEST,type:"mc",pts:1,sym:1,op:"Kreuze an",q:"Wo wird ein Bohrer mit Kegelschaft eingespannt?",opts:["Direkt in der Bohrspindel","Im Bohrfutter","Im Schraubstock","In der Spannzange"],ok:0});
+add("t8",{st:ST_TEST,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Ein Bohrer hat einen Spitzenwinkel von 130° und einen kleinen Keilwinkel. Für welchen Werkstoff ist er gedacht?",opts:["Aluminium","Hartmetall","Stahlguss","Glas"],ok:0});
+add("t9",{st:ST_TEST,type:"mc",pts:1,sym:1,op:"Kreuze an",q:"Wozu dient der Konuswischer?",opts:["Zum Auswischen der Bohrspindel","Zum Polieren der Bohrung","Zum Ölen des Bohrers","Zum Reinigen des Bodens"],ok:0});
+add("t10",{st:ST_TEST,type:"mc",pts:1,sym:1,op:"Kreuze an",q:"Wann entfernst du Bohrspäne mit dem Pinsel?",opts:["Nur bei stillstehendem Bohrer","Während der Bohrer läuft","Gar nicht – mit der Hand","Mit Druckluft ins Gesicht"],ok:0});
+add("t11",{st:ST_TEST,type:"mc",pts:1,sym:1,op:"Kreuze an",q:"Mit welcher Schnittgeschwindigkeit rechnet man für niedrig legierten Stahl mit HSS-Bohrer etwa?",opts:["25 m/min","250 m/min","2,5 m/min","2500 m/min"],ok:0});
+add("t12",{st:ST_TEST,type:"mc",pts:1,sym:1,op:"Kreuze an",q:"Welche Formel gilt für die Drehzahl?",opts:["n = 1000 · vc ÷ (π · d)","n = vc · d","n = d ÷ 1000","n = π · d ÷ vc"],ok:0});
+add("t13",{st:ST_TEST,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"d = 4 mm, vc = 25 m/min. Welche Drehzahl ist richtig?",opts:["ca. 1990 1/min","ca. 19 900 1/min","ca. 199 1/min","ca. 100 1/min"],ok:0});
+add("t14",{st:ST_TEST,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Was ist eine mögliche Ursache für blaue Späne?",opts:["Zu wenig Kühlung oder zu hohe Drehzahl","Ein neuer Bohrer","Zu viel Kühlung","Zu niedrige Drehzahl"],ok:0});
+add("t15",{st:ST_TEST,type:"num",pts:1,sym:2,op:"Berechne",gen:"n25"});
+add("t16",{st:ST_TEST,type:"mc",pts:1,sym:2,op:"Kreuze an",q:"Wozu verwendet man eine Kegelhülse?",opts:["Um den Kegelschaft des Bohrers an den Innenkegel der Bohrspindel anzupassen","Um den Bohrer zu schärfen","Um Späne aufzufangen","Um die Drehzahl einzustellen"],ok:0});
+const TESTPOOL=["t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11","t12","t13","t14","t15","t16"];
+// ---- ★ Bohr-Diagnose
+const UR=["Nicht zentriert – Körnung zu klein, Bohrer verlaufen","Drehzahl zu hoch oder zu wenig Kühlung","Schmutz oder Späne in der Kegelaufnahme","Große Querschneide schabt im harten Werkstoff","Werkstück nicht gegen Mitdrehen gesichert","Bohrung nicht angesenkt","Kein Fehler – alles in Ordnung"];
+const MA=["Körnung groß genug, mit Ø 4 zentrieren, bis der Bohrer gerade in die Körnung gleitet","Drehzahl berechnen bzw. ablesen, nächstkleinere Stufe wählen und kühlen","Innenkegel mit dem Konuswischer reinigen, Schaft säubern","Mit kleinerem Durchmesser vorbohren","Im Maschinenschraubstock spannen, mit Spannpratzen sichern","Beidseitig mit dem Senker entgraten","Weiterarbeiten – nichts ändern","Fester drücken","Handschuhe anziehen","Drehzahl verdoppeln"];
+function fall(id,text,u,m,ud,md,tp){add(id,{st:ST_ZUS,type:"diag",pts:2,sym:3,op:"Finde den Fehler",q:text,u:[u,...ud],m:[m,...md],tipp:tp||"Welche Beobachtung passt nicht zu sauberem Bohren? Denk an die Stationen 1 bis 9."});}
+fall("z1","Die Bohrung Ø 22,5 mm sitzt 1 mm neben dem Anriss.",UR[0],MA[0],[UR[3],UR[6]],[MA[7],MA[9]]);
+fall("z2","Die Späne sind kurz und blau, der Bohrer quietscht.",UR[1],MA[1],[UR[3],UR[6]],[MA[9],MA[7]]);
+fall("z3","Der Bohrer mit Kegelschaft rutscht in der Spindel durch, der Kegel hat Riefen.",UR[2],MA[2],[UR[4],UR[1]],[MA[7],MA[3]]);
+fall("z4","Der große Bohrer dringt in den harten Stahl kaum ein und schabt nur.",UR[3],MA[3],[UR[1],UR[2]],[MA[7],MA[9]]);
+fall("z5","Ein Mitschüler hält das kleine Werkstück mit der Hand. Plötzlich reißt es mit und dreht sich.",UR[4],MA[4],[UR[0],UR[5]],[MA[8],MA[7]]);
+fall("z6","Lange, metallisch blanke Wendelspäne. Die Bohrung sitzt mittig auf dem Anriss, beide Seiten sind angesenkt.",UR[6],MA[6],[UR[1],UR[5]],[MA[1],MA[5]],"Prüfe zuerst: Gibt es überhaupt einen Fehler?");
+add("z7",{st:ST_ZUS,type:"num",pts:1,sym:3,op:"Berechne",gen:"dmax"});
+add("z8",{st:ST_ZUS,type:"num",pts:1,sym:3,op:"Berechne",gen:"vc"});
+const ZUS=["z1","z2","z3","z4","z5","z6","z7","z8"];
+
+/* ===================== Ablauf ===================== */
+const FLOW=[{k:"start"}];
+const INFOS={0:["i1a"],1:["i2a"],2:["i3a"],3:["i4a"],4:["i5a","i5b"],5:["i6a"],6:["i7a","i7b"],7:["i8a"],8:["i9a"]};
+for(let st=0;st<NST;st++){INFOS[st].forEach(id=>FLOW.push({k:"info",id,st}));Object.keys(T).filter(id=>T[id].st===st).forEach(id=>FLOW.push({k:"t",id}));FLOW.push({k:"code",st});}
+FLOW.push({k:"info",id:"itest",st:ST_TEST});
+for(let n=0;n<TESTN;n++)FLOW.push({k:"test",n,st:ST_TEST});
+FLOW.push({k:"code",st:ST_TEST},{k:"info",id:"izus",st:ST_ZUS});
+ZUS.forEach(id=>FLOW.push({k:"t",id}));
+FLOW.push({k:"code",st:ST_ZUS},{k:"ende",st:ST_ZUS});
+function stOf(f){if(f.st!=null)return f.st;if(f.id&&T[f.id])return T[f.id].st;return -1;}
+
+/* ===================== Zustand ===================== */
+let S=null;
+function neu(){return {v:1,name:"",t0:0,pos:0,max:0,restarts:0,inst:{},ans:{},res:{},test:null};}
+function laden(){try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);return;}}catch(e){}S=neu();}
+function sichern(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+const pick=(a)=>a[Math.floor(Math.random()*a.length)];
+function instanz(key,baseId){
+  if(S.inst[key])return S.inst[key];
+  const d=T[baseId];const I={base:baseId};
+  if(d.type==="mc"){I.order=shuffle(d.opts.map((_,i)=>i));}
+  if(d.type==="assign"){I.chips=shuffle(d.chips.map((_,i)=>i));}
+  if(d.type==="order"){I.order=shuffle(d.items.map((_,i)=>i));}
+  if(d.type==="diag"){I.u=shuffle(d.u.map((_,i)=>i));I.m=shuffle(d.m.map((_,i)=>i));}
+  if(d.type==="num"){
+    I.unit="1/min";I.lab="Drehzahl n";I.rad={i:4,d:0};I.dez=0;
+    const nn=(dd,v)=>1000*v/(Math.PI*dd);
+    if(d.gen==="fix22"){I.d=22.5;I.v=25;I.q=`Nach dem Vorbohren wird auf Ø 22,5 mm aufgebohrt. Niedrig legierter Stahl, HSS-Bohrer: ${vc(" = 25 m/min")}. Welche Drehzahl stellst du ein?`;}
+    if(d.gen==="n25"){const ben=Object.values(S.inst).filter(x=>x.d).map(x=>x.d);let p=[5,6,8,10,12,16].filter(x=>!ben.includes(x));if(!p.length)p=[5,6,8,10,12,16];I.d=pick(p);I.v=25;
+      I.q=`Bohrer Ø ${fmt(I.d)} mm, niedrig legierter Stahl, ${vc(" = 25 m/min")}. Berechne die Drehzahl.`;}
+    if(d.gen==="nvar"){const c=pick([[20,6],[20,8],[20,10],[30,5],[30,8],[30,12]]);I.v=c[0];I.d=c[1];
+      I.q=`Ein anderer Werkstoff: Der Bohrerhersteller gibt ${vc(" = "+I.v+" m/min")} an. Bohrer Ø ${I.d} mm. Berechne die Drehzahl.`;}
+    if(d.gen==="dmax"){I.n=710;I.v=25;I.a=1000*25/(Math.PI*710);I.tol=0.1;I.unit="mm";I.lab="Durchmesser d";I.rad={i:2,d:1};I.dez=1;
+      I.q=`Die Maschine läuft fest mit n = 710 1/min. Welchen Bohrerdurchmesser darfst du bei ${vc(" = 25 m/min")} höchstens nehmen? (eine Stelle nach dem Komma)`;}
+    else if(d.gen==="vc"){I.d=10;I.n=900;I.a=Math.PI*10*900/1000;I.tol=0.1;I.unit="m/min";I.lab="Schnittgeschwindigkeit vc";I.rad={i:2,d:1};I.dez=1;
+      I.q=`Bohrer Ø 10 mm, Maschine auf n = 900 1/min. Wie groß ist die Schnittgeschwindigkeit ${vc()}? (eine Stelle nach dem Komma)`;}
+    else{I.a=nn(I.d,I.v);I.tol=Math.max(3,I.a*0.01);}
+  }
+  S.inst[key]=I;sichern();return I;
+}
+
+/* ===================== Punkte & Code ===================== */
+function stationPunkte(st){let p=0,m=0;Object.keys(T).forEach(id=>{const d=T[id];if(d.st!==st)return;m+=d.pts;const r=S.res[id];if(r&&r.first!=null)p+=r.first;});return [p,m];}
+function testPunkte(){let p=0;if(!S.test)return [0,TESTN];S.test.forEach((tid,n)=>{const r=S.res["T"+n];if(r&&r.first!=null)p+=r.first;});return [p,TESTN];}
+function zusPunkte(){return stationPunkte(ST_ZUS);}
+function fehlerIds(){const f=[];Object.keys(S.res).forEach(k=>{const r=S.res[k];if(r.firstWrong){f.push(k.startsWith("T")?"T:"+S.test[+k.slice(1)]:k);}});return f;}
+function minuten(){return S.t0?Math.max(0,Math.round((Date.now()-S.t0)/60000)):0;}
+const SECRET="LW-BSFFB-Bohren-MK10a-26";
+const ALPH="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+function b31(s){const by=new TextEncoder().encode(s);let n=1n;for(const b of by)n=n*256n+BigInt(b);let o="";while(n>0n){o=ALPH[Number(n%31n)]+o;n/=31n;}return o;}
+function chk31(s){let h=fnv(SECRET+s),o="";for(let i=0;i<6;i++){o=ALPH[h%31]+o;h=Math.floor(h/31);}return o;}
+const ZEITREIHE=Object.keys(T).filter(id=>T[id].st<NST).concat(Array.from({length:TESTN},(_,i)=>"T"+i),ZUS);
+function bloeckeFertig(){let n=0;for(let st=0;st<NST;st++){const ids=Object.keys(T).filter(id=>T[id].st===st);if(ids.every(id=>S.res[id]&&S.res[id].done))n++;else return n;}
+  if(S.test&&S.test.every((_,i)=>S.res["T"+i]&&S.res["T"+i].done))n++;else return n;
+  if(ZUS.every(id=>S.res[id]&&S.res[id].done))n++;return n;}
+function hhmm(d){return String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0");}
+function code(){
+  const sp=[...Array(NST).keys()].map(stationPunkte);const tp=testPunkte();const zp=zusPunkte();
+  const zeiten=ZEITREIHE.map(k=>{const r=S.res[k];return (r&&r.done&&r.at!=null)?Math.min(1295,r.at).toString(36).padStart(2,"0"):"--";}).join("");
+  const payload=["3",S.name.replace(/[|]/g,"/").slice(0,30),bloeckeFertig(),sp.map(x=>x[0]).join(","),tp[0],zp[0],minuten(),fehlerIds().join(","),hhmm(new Date()),S.restarts,S.t0?hhmm(new Date(S.t0)):"0000",zeiten].join("|");
+  return "MKA-"+b31(payload)+"-"+chk31(payload);
+}
+function standWort(n){return n<NST?`Station ${n+1} von ${NST}`:(n===NST?"Test läuft":(n===NST+1?"Test fertig":"★ fertig"));}
+function codeText(){return `${code()} · ${S.name} · ${standWort(bloeckeFertig())}`;}
+function codeHtml(c){try{const q=qrcode(0,"L");q.addData(c.split(" ")[0],"Alphanumeric");q.make();return q.createSvgTag({cellSize:3,margin:2,scalable:true});}catch(e){return "";}}
+
+/* Weitermachen mit einem früheren Code (z. B. zu Hause) */
+function unb31(s){let n=0n;for(const c of s){const i=ALPH.indexOf(c);if(i<0)throw 0;n=n*31n+BigInt(i);}const a=[];while(n>1n){a.push(Number(n%256n));n/=256n;}return new TextDecoder().decode(new Uint8Array(a.reverse()));}
+function liesCode(txt){
+  const t=txt.toUpperCase();
+  const m=t.match(/MKA-([2-9A-HJKMNP-Z]+)-([2-9A-HJKMNP-Z]{6})/);if(!m)return null;
+  let p;try{p=unb31(m[1]);}catch(e){return null;}if(chk31(p)!==m[2])return null;
+  const f=p.split("|");if(f[0]!=="3"||f.length<12)return null;return f;
+}
+function uebernimm(f){
+  const start=f[10],z=f[11],fehl=f[7]?f[7].split(","):[];
+  const t0=new Date();t0.setHours(+start.slice(0,2),+start.slice(2),0,0);
+  S=neu();S.name=f[1];S.restarts=+f[9];S.t0=t0.getTime()>Date.now()?Date.now():t0.getTime();
+  ZEITREIHE.forEach((k,i)=>{if(!T[k]||T[k].st>=NST)return;const c=z.substr(i*2,2);if(!c||c==="--")return;
+    const w=fehl.includes(k);S.res[k]={first:w?0:T[k].pts,done:true,tries:1,firstWrong:w,at:parseInt(c,36)};S.ans[k]={fbText:"Schon erledigt (aus deinem Code übernommen)."};});
+  let pos=FLOW.findIndex(x=>(x.k==="t"&&!(S.res[x.id]&&S.res[x.id].done))||x.k==="test");
+  while(pos>0&&FLOW[pos-1].k==="info")pos--;
+  S.pos=Math.max(1,pos);S.max=S.pos;sichern();
+}
+
+/* ===================== Oberfläche ===================== */
+const $=(id)=>document.getElementById(id);
+function steps(){
+  const f=FLOW[S.pos];const st=stOf(f);
+  $("steps").innerHTML=KURZ.map((k,i)=>{let c="";const lastIdx=FLOW.findIndex(x=>x.k==="code"&&x.st===i);if(S.max>lastIdx&&lastIdx>=0)c="done";if(i===st)c="cur";return `<div class="${c}"><i></i>${k}</div>`;}).join("");
+}
+function symHtml(n){return `<span class="sym s${n}">${n}</span>`;}
+function kicker(st,extra){return `<div class="kicker"><span>${st>=0?(st<NST?"Station "+(st+1)+" · ":"")+STATIONEN[st]:""}</span><span>${extra||""}</span></div>`;}
+function fuss(html){$("fuss").innerHTML=html;}
+
+function render(){
+  steps();
+  const f=FLOW[S.pos];const el=$("seite");el.scrollTop=0;
+  if(f.k==="start")return rStart(el);
+  if(f.k==="info")return rInfo(el,f);
+  if(f.k==="t")return rTask(el,f.id,f.id,false);
+  if(f.k==="test"){if(!S.test)baueTest();return rTask(el,"T"+f.n,S.test[f.n],true,f.n);}
+  if(f.k==="code")return rCode(el,f.st);
+  if(f.k==="ende")return rEnde(el);
+}
+function geh(d){S.pos=Math.max(0,Math.min(FLOW.length-1,S.pos+d));S.max=Math.max(S.max,S.pos);sichern();render();}
+
+function rStart(el){
+  const frisch=!S.max;
+  el.innerHTML=`<h1>Bohren &amp; Drehzahl</h1><p class="small">Instandsetzung · MK10a · Arbeitsheft „Bohren 1“ und „Bohren 2“</p>
+  <div class="box rot" style="font-size:14px"><b style="color:var(--red)">Dein Auftrag:</b> Eine Bohrung <b>Ø 22,5 mm</b> in ein Stahlteil – genau auf dem Anriss, mit der richtigen Drehzahl, ohne blaue Späne.</div>
+  <div><label for="nm" class="small">Dein Name (Vorname + 1. Buchstabe Nachname)</label><input id="nm" class="name" autocomplete="off" value="${esc(S.name)}" placeholder="Lena K."><div class="err" id="err"></div></div>
+  <p class="small">9 Stationen und ein Test. Am Ende: <b>„Kopieren“</b>, in der Teams-Aufgabe das Formular <b>„Code senden“</b> öffnen, einfügen, <b>„Absenden“</b>. Abgabe bis <b>${FRIST}</b>.</p>
+  <div class="box" style="font-size:13px;padding:7px 10px;border-color:var(--red)"><b>Achtung:</b> Wenn du die App schließt, ist dein Stand weg. Vorher Code-Knopf oben rechts → <b>„Kopieren“</b> → dir selbst schicken. Später hier <b>„Ich habe schon einen Code“</b>.</div>`;
+  fuss(`${frisch?`<button class="btn" id="weiter" style="font-size:14px">Ich habe schon einen Code</button>`:""}<button class="btn main" id="go">${frisch?"Los geht's":"Weiter"}</button>`);
+  $("nm").addEventListener("input",()=>{$("err").textContent="";});
+  $("go").onclick=()=>{const v=$("nm").value.trim();if(v.length<3){$("err").textContent="Gib deinen Namen ein, damit Herr Metz deinen Code zuordnen kann.";return;}
+    S.name=v;if(!S.t0)S.t0=Date.now();geh(1);};
+  if($("weiter"))$("weiter").onclick=oeffneWeiter;
+}
+function oeffneWeiter(){
+  const m=$("modal");
+  m.innerHTML=`<div class="modal"><div class="mbox"><b>Mit deinem Code weitermachen</b><p class="small">Füg den Code ein, den du vorher kopiert hast (er beginnt mit MKA-). Deine erledigten Aufgaben werden übernommen.</p><textarea id="wc" class="name" rows="3" style="font-size:13px"></textarea><div class="err" id="we"></div><div style="display:flex;gap:8px"><button class="btn" id="ab">Abbrechen</button><button class="btn main" id="ok">Übernehmen</button></div></div></div>`;
+  $("ab").onclick=()=>m.innerHTML="";
+  $("ok").onclick=()=>{const f=liesCode($("wc").value);if(!f){$("we").textContent="Das ist kein gültiger Code. Er beginnt mit MKA- – kopier ihn noch einmal ganz.";return;}uebernimm(f);m.innerHTML="";render();};
+}
+
+const INFO={
+ i1a:()=>`<h2>Körnen – damit der Bohrer nicht verläuft</h2><div class="ovl" style="max-width:340px">${svgKoernen()}</div>
+  <p>Die Bohrerspitze findet auf glattem Stahl keinen Halt und <b>verläuft</b>. Darum markierst du den Mittelpunkt mit dem <b>Körner</b>: Die kleine Vertiefung führt die Spitze genau dorthin.</p>
+  <div class="box">Schräg ansetzen, bis die Spitze im Kreuz des Anrisses sitzt · senkrecht stellen · <b>nur ein Schlag</b> · kontrollieren · erst dann vertiefen.</div>`,
+ i2a:()=>`<h2>Spannen – sicher gegen Mitdrehen</h2>
+  <p>Der Bohrer überträgt ein großes Drehmoment. Hakt er, reißt er ein loses Werkstück mit – das kann dich <b>schwer verletzen</b>.</p>
+  <div class="box rot">Kleine Werkstücke spannst du im <b>Maschinenschraubstock</b>. Den Schraubstock sicherst du mit <b>Spannpratzen</b> auf dem Bohrtisch.</div>
+  <p class="small">Nie mit der Hand halten – und an der Bohrmaschine nie Handschuhe: Der Bohrer kann sie erfassen und die Hand mitziehen.</p>`,
+ i3a:()=>`<h2>Zentrieren ohne Zentrierbohrer</h2><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center"><div>${svgZentrier("gerade")}</div>
+  <p style="font-size:14px">Für Ø 22,5 mm spannst du zuerst einen <b>dünnen Bohrer</b>, z. B. Ø 4 mm, ins Bohrfutter. Du senkst die Spindel vorsichtig ab, bis die Hauptschneiden in die Körnung eintauchen.</p></div>
+  <div class="box">Gleitet der Bohrer <b>ohne sich zu verbiegen</b> in die Körnung, ist die Bohrung zentriert. Verbiegt er sich, verschiebst du das Werkstück – entgegen der Biegung.</div>
+  <p class="small">Dafür muss die Körnung so groß sein, dass sie die Querschneide aufnimmt, und der Bohrer darf nicht zu dick sein, sonst biegt er sich nicht.</p>`,
+ i4a:()=>`<h2>Der Spiralbohrer</h2><div class="ovl" style="max-width:360px">${svgBohrer()}</div>
+  <p>Die Hauptschneide hat die Grundform eines <b>Keils</b>. Die beiden <b>Hauptschneiden</b> übernehmen die Zerspanungsarbeit, die <b>Nebenschneiden</b> an der Führungsfase glätten die Bohrung, der <b>Freiwinkel</b> lässt die Schneide eindringen, die <b>Spannut</b> führt die Späne ab.</p>
+  <p class="small">In der Mitte sitzt die <b>Querschneide</b>. Sie schabt nur. Bei harten Werkstoffen bohrst du deshalb mit kleinerem Durchmesser vor.</p>`,
+ i5a:()=>`<h2>Welcher Schaft wohin?</h2><table class="tab" style="font-size:13px"><tr><th></th><th>Schaft</th><th>eingespannt in</th><th>bei</th></tr>
+  <tr><td style="width:34%">${svgSchaft("zyl")}</td><td>Zylinderschaft</td><td>Bohrfutter</td><td>kleineren Ø</td></tr>
+  <tr><td>${svgSchaft("kegel")}</td><td>Kegelschaft</td><td>Bohrspindel</td><td>großen Ø</td></tr>
+  <tr><td>${svgSchaft("drei")}</td><td>Dreikantschaft</td><td>Bohrfutter</td><td>großen Drehmomenten</td></tr></table>
+  <div class="box">Der Kegelschaft sitzt direkt im Innenkegel der Spindel. Die <b>Vorschubkraft</b> presst ihn hinein – die <b>Reibkraft</b> überträgt das Drehmoment. Passt der Kegel nicht, nimmst du eine <b>Kegelhülse</b>.</div>`,
+ i5b:()=>`<h2>Werkzeuge an der Bohrmaschine</h2><div class="liste">
+  <div class="box"><b>Austreiber</b> – löst Bohrfutter oder Kegelschaft-Bohrer aus der Bohrspindel.</div>
+  <div class="box"><b>Konuswischer</b> – wischt den Innenkegel der Spindel aus. „Konus“ heißt Kegel.</div>
+  <div class="box"><b>Pinsel</b> – entfernt die Bohrspäne. Nur bei stillstehendem Bohrer!</div></div>
+  <p class="small">Schmutz oder Späne im Kegel: Es wird weniger Drehmoment übertragen, Kegel und Schaft können beschädigt werden.</p>`,
+ i6a:()=>`<h2>Der richtige Bohrer für den Werkstoff</h2><table class="tab quer" style="table-layout:fixed"><tr><td>${svgSpitze(130,"steil")}</td><td>${svgSpitze(118,"mittel")}</td><td>${svgSpitze(118,"flach")}</td></tr>
+  <tr><td><b>Aluminium</b></td><td><b>Baustahl</b></td><td><b>Stahlguss</b></td></tr><tr><td>Keilwinkel klein</td><td>mittel</td><td>groß</td></tr></table>
+  <p>Baustahl und Stahlguss haben <b>beide 118°</b>. Den Unterschied siehst du am <b>Drall</b> – wie schräg die Spannuten laufen. Steiler Drall → kleiner Keilwinkel, flacher Drall → großer Keilwinkel.</p><p class="small"><b>Weicher</b> Werkstoff: spitzer Keil, der leicht eindringt. <b>Harter</b> Werkstoff: großer Keilwinkel – die Schneide ist stabiler und bricht nicht aus.</p>`,
+ i7a:()=>`<h2>Die richtige Drehzahl</h2><p>Jeder Werkstoff verträgt nur eine bestimmte <b>Schnittgeschwindigkeit ${vc()}</b> – so schnell bewegt sich die Schneidenecke am Umfang, in m/min. Bist du schneller, wird der Bohrer zu heiß.</p>
+  <div class="box rot"><span style="font-size:19px">n = <span class="bruch"><span>1000 · ${vc()}</span><span>π · d</span></span></span><br><span class="small">n in 1/min · ${vc()} in m/min · d in mm · die 1000 rechnet m in mm um</span></div>
+  <div class="box">Niedrig legierter Stahl mit HSS-Bohrer: ${vc(" ≈ 25 m/min")}. Für Stähle mit höherer Festigkeit oder Härte ${vc()} <b>verringern</b>.</div>
+  <p class="small">Riemenantrieb mit stufenloser Verstellung: Drehzahl nur bei <b>laufender</b> Maschine verstellen.</p>`,
+ i7b:()=>`<h2>Beispielrechnung: Vorbohren Ø 4</h2><div class="box" style="font-size:16px;line-height:1.8">
+  <b>Ges.:</b> n in 1/min<br><b>Geg.:</b> ${vc(" = 25 m/min")}; d = 4 mm<br>
+  <b>Lös.:</b> n = <span class="bruch"><span>1000 · 25</span><span>π · 4</span></span> = <b style="color:var(--red)">1990 1/min</b></div>
+  <p>Schau dir an, was passiert, wenn der Bohrer dicker wird: Bei Ø 22,5 mm sind es nur noch rund <b>354 1/min</b>. <b>Je größer d, desto kleiner n.</b></p>
+  <p class="small">Im Taschenrechner: 1000 × 25 ÷ ( π × 4 ) =</p>`,
+ i8a:()=>`<h2>Drehzahl aus dem Diagramm</h2><div class="ovl" style="max-width:330px">${svgDiagramm({d:22.5,v:25,hilf:true,punkt:true})}</div>
+  <p style="font-size:14px">Unten bei <b>d</b> senkrecht hoch, links bei <b>${vc()}</b> waagrecht rüber. Durch den Schnittpunkt läuft eine schräge Linie – ihre Zahl ist die <b>Drehzahl n</b>. Beispiel: d = 22,5 mm, ${vc(" = 25 m/min")} → n ≈ 355 1/min.</p>`,
+ i9a:()=>`<h2>Späne verraten, wie du bohrst</h2><table class="tab quer"><tr><td>${svgSpaene("ok")}</td><td>${svgSpaene("blau")}</td></tr><tr><td><b style="color:var(--ok)">i. O.</b> – lang, metallisch blank</td><td><b style="color:var(--red)">n. i. O.</b> – kurz, blau angelaufen</td></tr></table>
+  <p style="font-size:14px">Blaue Späne sind <b>überhitzt</b>: keine oder zu wenig Kühlung, zu große Vorschubkraft oder Drehzahl, Bohrer falsch nachgeschliffen.</p>
+  <div class="box">Zum Schluss senkst du die Bohrung <b>beidseitig</b> an. Der Grat muss weg – <b>Verletzungsgefahr</b>.</div>`,
+ itest:()=>`<h2>Abschlusstest</h2><p>${TESTN} Fragen. Jetzt gibt es <b>nur einen Versuch</b> pro Frage und keinen Tipp.</p><div class="box">Fragen, die du vorher falsch hattest, kommen noch einmal – diesmal schaffst du sie.</div><p class="small">Taschenrechner bereitlegen.</p>`,
+ izus:()=>`<h2>★ Bohr-Diagnose</h2><p>In der Werkstatt ist etwas schiefgegangen. Finde bei jedem Fall die <b>Ursache</b> und die <b>Maßnahme</b>. Zum Schluss zwei Rechnungen für Profis.</p><div class="box">Das zählt als Extrapunkte. Ein Fall ist in Ordnung – schau genau hin.</div>`
+};
+function rInfo(el,f){
+  el.innerHTML=(kicker(f.st,"")+INFO[f.id]()).replace(/(\d) (mm|m\/min|1\/min)/g,"$1 $2");
+  fuss((S.pos>1?`<button class="btn klein" id="zur" aria-label="Zurück">‹</button>`:"")+`<button class="btn main" id="wei">Weiter</button>`);
+  if($("zur"))$("zur").onclick=()=>geh(-1);
+  $("wei").onclick=()=>{if(f.id==="itest"&&!S.test)baueTest();geh(1);};
+}
+
+function baueTest(){
+  const wieder=[];Object.keys(S.res).forEach(k=>{if(!k.startsWith("T")&&S.res[k].firstWrong&&T[k]&&T[k].st<NST&&T[k].type==="mc")wieder.push(k);});
+  const w=shuffle(wieder).slice(0,4);
+  const neuT=shuffle(TESTPOOL.filter(x=>x!=="t15")).slice(0,TESTN-w.length-1).concat(["t15"]);
+  S.test=shuffle(w.concat(neuT));sichern();
+}
+
+/* ---------- Aufgaben-Seite ---------- */
+function qText(d,I){return d.q?esc(d.q).replace(/vc/g,"v<sub>c</sub>"):I.q;}
+function rTask(el,key,baseId,istTest,n){
+  const d=T[baseId];const I=instanz(key,baseId);
+  if(!S.ans[key])S.ans[key]={};const A=S.ans[key];
+  const R=S.res[key]||(S.res[key]={first:null,done:false,tries:0,firstWrong:false});
+  const st=istTest?ST_TEST:d.st;
+  const zaehl=istTest?`Frage ${n+1} von ${TESTN}`:`${d.pts} P`;
+  const q=qText(d,I);
+  let h=kicker(st,zaehl);
+  if(d.bild&&d.type==="mc")h+=`<div style="display:grid;grid-template-columns:34% minmax(0,1fr);gap:10px;align-items:center"><div>${BILD[d.bild]()}</div><p style="font-size:14px">${symHtml(d.sym)}<span class="op">${d.op}:</span> ${q}</p></div>`;
+  else h+=`<div style="display:flex;align-items:flex-start"><span>${symHtml(d.sym)}</span><p><span class="op">${d.op}:</span> ${q}</p></div>`;
+  if(d.type==="mc"){if(d.diag)h+=`<div class="ovl" style="max-width:min(330px,40vh)">${svgDiagramm(d.diag.d?d.diag:{})}</div>`;
+    h+=`<div class="liste${d.grid?" g2":""}">${I.order.map(i=>`<button class="opt" data-o="${i}"><span class="dot"></span><span>${esc(d.opts[i]).replace(/vc/g,"v<sub>c</sub>")}</span></button>`).join("")}</div>`;}
+  if(d.type==="num"){const hint=I.base==="z7"?"Stell die Formel um: d = 1000 · v<sub>c</sub> ÷ (π · n)":(I.base==="z8"?"Stell die Formel um: v<sub>c</sub> = π · d · n ÷ 1000":"Taschenrechner: 1000 × v<sub>c</sub> ÷ ( π × d ) – ganze Zahl reicht.");
+    h+=`<div class="small">${I.lab.replace("vc","v<sub>c</sub>")} in ${I.unit}</div><button class="zahl" id="zahl">${A.v!=null?fmt(A.v,I.dez)+" "+I.unit:'<span class="ph">Tippen zum Eingeben</span>'}</button><div class="small">${hint}</div>`;}
+  if(d.type==="assign"){
+    if(d.layout==="svg"){h+=`<div class="ovl" style="max-width:min(360px,62vh)">${BILD[d.bild]()}${d.slots.map((s,i)=>`<div class="slot" data-s="${i}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%"></div>`).join("")}</div>`;}
+    if(d.layout==="liste"){h+=`<div class="liste">${d.slots.map((s,i)=>`<div class="zeile"><span>${esc(s.lab)}</span><div class="slot" data-s="${i}"></div></div>`).join("")}</div>`;}
+    if(d.layout==="bild"){const g=(k)=>k==="zyl"||k==="kegel"||k==="drei"?svgSchaft(k):svgSpitze(k.startsWith("130")?130:118,{s:"steil",m:"mittel",f:"flach"}[k.slice(-1)]);
+      h+=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center">${d.slots.map((s,i)=>`<div>${g(s.svg)}${s.cap?`<div class="small">${s.cap}</div>`:""}<div class="slot" data-s="${i}"></div></div>`).join("")}</div>`;}
+    if(d.layout==="formel"){h+=`<div style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:bold"><span>n =</span><div style="display:flex;flex-direction:column;gap:6px;width:150px"><div class="slot" data-s="0"></div><div style="height:2px;background:var(--ink)"></div><div class="slot" data-s="1"></div></div></div>`;}
+    h+=`<div class="pool" id="pool"></div>`;
+  }
+  if(d.type==="cat"){h+=`<div class="liste">${d.items.map((it,i)=>`<div class="cat c${d.cats.length}"><span>${esc(it[0])}</span>${d.cats.map((c,j)=>`<button class="tg" data-i="${i}" data-c="${j}">${c}</button>`).join("")}</div>`).join("")}</div>`;}
+  if(d.type==="order"){h+=`<div class="liste">${I.order.map(i=>`<button class="ord" data-i="${i}"><span class="nr"></span><span>${esc(d.items[i])}</span></button>`).join("")}</div>`;}
+  if(d.type==="diag"){h+=`<div class="small">Ursache</div><div class="liste">${I.u.map(i=>`<button class="opt" data-g="u" data-o="${i}"><span class="dot"></span><span>${esc(d.u[i])}</span></button>`).join("")}</div><div class="small">Maßnahme</div><div class="liste">${I.m.map(i=>`<button class="opt" data-g="m" data-o="${i}"><span class="dot"></span><span>${esc(d.m[i])}</span></button>`).join("")}</div>`;}
+  h+=`<div class="fb leer" id="fb"></div>`;
+  el.innerHTML=h;
+  bindTask(key,d,I,A,R,istTest);
+  zeigeZustand(key,d,I,A,R,istTest);
+}
+function chipText(d,c){return esc(d.chips[c]).replace(/vc/g,"v<sub>c</sub>");}
+function fertigButtons(R,istTest){
+  const zur=(!istTest&&S.pos>1)?`<button class="btn klein" id="zur" aria-label="Zurück">‹</button>`:"";
+  if(R.done)fuss(zur+`<button class="btn main" id="wei">Weiter</button>`);
+  else fuss(zur+`<button class="btn" id="reset">Zurücksetzen</button><button class="btn main" id="pruef">Prüfen</button>`);
+  if($("zur"))$("zur").onclick=()=>geh(-1);
+  if($("wei"))$("wei").onclick=()=>geh(1);
+}
+function bindTask(key,d,I,A,R,istTest){
+  const el=$("seite");
+  el.onclick=(e)=>{
+    if(R.done)return;
+    const b=e.target.closest("button,.slot");if(!b)return;
+    if(d.type==="mc"&&b.dataset.o!=null){A.sel=+b.dataset.o;}
+    if(d.type==="diag"&&b.dataset.o!=null){A[b.dataset.g]=+b.dataset.o;}
+    if(d.type==="cat"&&b.dataset.i!=null){A[b.dataset.i]=+b.dataset.c;}
+    if(d.type==="order"&&b.dataset.i!=null){A.seq=A.seq||[];const i=+b.dataset.i;const p=A.seq.indexOf(i);if(p>=0)A.seq=A.seq.slice(0,p);else A.seq.push(i);}
+    if(d.type==="assign"){
+      A.slot=A.slot||{};
+      if(b.classList.contains("chip")){const c=+b.dataset.c;A.pick=(A.pick===c)?null:c;}
+      else if(b.classList.contains("slot")){const s=b.dataset.s;
+        if(A.pick!=null){Object.keys(A.slot).forEach(k=>{if(A.slot[k]===A.pick)delete A.slot[k];});A.slot[s]=A.pick;A.pick=null;}
+        else if(A.slot[s]!=null){delete A.slot[s];}
+      }
+    }
+    if(d.type==="num"&&b.id==="zahl"){oeffneZahl(A.v,I.rad,I.dez,(v)=>{A.v=v;sichern();rTask($("seite"),key,I.base,istTest,istTest?+key.slice(1):0);});return;}
+    A.mark=null;sichern();zeigeZustand(key,d,I,A,R,istTest);
+  };
+  fertigButtons(R,istTest);
+  wireButtons(key,d,I,A,R,istTest);
+}
+function wireButtons(key,d,I,A,R,istTest){
+  if($("reset"))$("reset").onclick=()=>{for(const k in A)delete A[k];sichern();rTask($("seite"),key,I.base,istTest,istTest?+key.slice(1):0);};
+  if($("pruef"))$("pruef").onclick=()=>pruefe(key,d,I,A,R,istTest);
+}
+function zeigeZustand(key,d,I,A,R,istTest){
+  const el=$("seite");const mark=A.mark||{};
+  if(d.type==="mc"){el.querySelectorAll(".opt").forEach(b=>{const o=+b.dataset.o;b.className="opt"+(A.sel===o?" sel":"")+(mark[o]===1?" richtig":"")+(mark[o]===0?" falsch":"");});}
+  if(d.type==="diag"){el.querySelectorAll(".opt").forEach(b=>{const g=b.dataset.g,o=+b.dataset.o;const mk=mark[g+o];b.className="opt"+(A[g]===o?" sel":"")+(mk===1?" richtig":"")+(mk===0?" falsch":"");});}
+  if(d.type==="cat"){el.querySelectorAll(".tg").forEach(b=>{const i=b.dataset.i,c=+b.dataset.c;const mk=mark[i];b.className="tg"+(A[i]===c?" sel":"")+(A[i]===c&&mk===1?" richtig":"")+(A[i]===c&&mk===0?" falsch":"");});}
+  if(d.type==="order"){const seq=A.seq||[];el.querySelectorAll(".ord").forEach(b=>{const i=+b.dataset.i;const p=seq.indexOf(i);b.className="ord"+(p>=0?" gesetzt":"")+(mark[i]===1?" richtig":"")+(mark[i]===0?" falsch":"");b.querySelector(".nr").textContent=p>=0?p+1:"";});}
+  if(d.type==="assign"){
+    const slot=A.slot||{};const used=Object.values(slot);
+    el.querySelectorAll(".slot").forEach(s=>{const v=slot[s.dataset.s];s.innerHTML=v!=null?chipText(d,v):"";s.className="slot"+(v!=null?" voll":"")+(mark[s.dataset.s]===1?" richtig":"")+(mark[s.dataset.s]===0?" falsch":"");});
+    $("pool").innerHTML=I.chips.filter(c=>!used.includes(c)).map(c=>`<button class="chip${A.pick===c?" sel":""}" data-c="${c}">${chipText(d,c)}</button>`).join("")||'<span class="small">Alle Felder belegt – tipp ein Feld an, um es wieder zu leeren.</span>';
+  }
+  const fb=$("fb");
+  if(R.done){fb.className="fb ok";fb.innerHTML=A.fbText||"Richtig!";}
+  else if(A.fbText){fb.className="fb no";fb.innerHTML=A.fbText;}
+  else{fb.className="fb leer";fb.innerHTML="";}
+}
+function pruefe(key,d,I,A,R,istTest){
+  let ok=0,max=1,mark={},leer=false;
+  if(d.type==="mc"){if(A.sel==null)leer=true;else{ok=(A.sel===d.ok)?1:0;mark[A.sel]=ok;if(istTest&&!ok)mark[d.ok]=1;}}
+  if(d.type==="num"){if(A.v==null)leer=true;else ok=Math.abs(A.v-I.a)<=I.tol+1e-9?1:0;}
+  if(d.type==="diag"){max=2;if(A.u==null||A.m==null)leer=true;else{const a=A.u===0?1:0,b=A.m===0?1:0;ok=a+b;mark["u"+A.u]=a;mark["m"+A.m]=b;}}
+  if(d.type==="cat"){max=d.items.length;if(Object.keys(A).filter(k=>/^\d+$/.test(k)).length<max)leer=true;else d.items.forEach((it,i)=>{const r=A[i]===it[1]?1:0;ok+=r;mark[i]=r;});}
+  if(d.type==="order"){max=d.items.length;const seq=A.seq||[];if(seq.length<max)leer=true;else seq.forEach((i,p)=>{const r=i===p?1:0;ok+=r;mark[i]=r;});}
+  if(d.type==="assign"){max=d.slots.length;const sl=A.slot||{};if(Object.keys(sl).length<max)leer=true;else d.slots.forEach((s,i)=>{const r=d.chips[sl[i]]===s.a?1:0;ok+=r;mark[i]=r;});}
+  if(leer){const fb=$("fb");fb.className="fb no";fb.innerHTML="Erst alles ausfüllen, dann prüfen.";return;}
+  R.tries++;
+  const voll=ok===max;
+  if(R.first==null){R.first=istTest?(voll?1:0):Math.round(d.pts*ok/max);R.firstWrong=!voll;}
+  A.mark=mark;
+  if(istTest){
+    R.done=true;R.at=minuten();
+    A.fbText=voll?"Richtig!":("Leider falsch. "+loesungText(d,I));
+    sichern();zeigeZustand(key,d,I,A,R,istTest);
+    fertigButtons(R,true);wireButtons(key,d,I,A,R,istTest);return;
+  }
+  if(voll){R.done=true;R.at=minuten();A.fbText=lob(R.tries)+(d.type==="num"?` ${loesungText(d,I)}`:"");}
+  else{
+    A.fbText=(max>1?`${ok} von ${max} richtig. `:"Noch nicht richtig. ")+"💡 "+tippText(d,I);
+    if(d.type==="mc"){I.order=shuffle(I.order);A.sel=null;A.mark=null;}
+    if(d.type==="diag"){if(mark["u"+A.u]===0){I.u=shuffle(I.u);A.u=null;}if(mark["m"+A.m]===0){I.m=shuffle(I.m);A.m=null;}A.mark=null;}
+  }
+  sichern();
+  rTask($("seite"),key,I.base,istTest,0);
+}
+function lob(t){return t===1?"Richtig – gleich beim ersten Versuch!":"Richtig! Jetzt sitzt es.";}
+function tippText(d,I){
+  if(d.type==="num"){if(I.base==="z7")return "d = 1000 · v<sub>c</sub> ÷ (π · n) = 1000 · 25 ÷ (π · 710)";if(I.base==="z8")return "v<sub>c</sub> = π · d · n ÷ 1000 = π · 10 · 900 ÷ 1000";
+    return `n = 1000 · v<sub>c</sub> ÷ (π · d) = 1000 · ${I.v} ÷ (π · ${fmt(I.d)}). Tipp im Taschenrechner die Klammer mit ein.`;}
+  return d.tipp||"Lies die Erklärung noch einmal.";}
+function loesungText(d,I){
+  if(d.type==="mc")return "Richtig ist: "+esc(d.opts[d.ok]).replace(/vc/g,"v<sub>c</sub>");
+  if(d.type==="num"){if(I.v&&I.d&&!I.n)return `n = 1000 · ${I.v} ÷ (π · ${fmt(I.d)}) ≈ ${fmt(I.a,0)} 1/min`;return "Richtig ist: "+fmt(I.a,1)+" "+I.unit;}
+  if(d.type==="diag")return "Ursache: "+d.u[0]+" · Maßnahme: "+d.m[0];
+  if(d.type==="order")return "Reihenfolge: "+d.items.map((x,i)=>(i+1)+". "+x).join(" · ");
+  if(d.type==="assign")return d.slots.map(s=>(s.lab?s.lab+" → ":"")+s.a.replace(/­/g,"")).join(" · ");
+  if(d.type==="cat")return d.items.map(it=>it[0]+": "+d.cats[it[1]]).join(" · ");
+  return "";
+}
+
+/* ---------- Drehrad-Eingabe ---------- */
+const grob=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
+function oeffneZahl(start,rad,dez,cb){
+  const m=$("modal");let tast=!grob;const ni=rad.i,nd=rad.d,f=Math.pow(10,nd),N=ni+nd;
+  const digits=(v)=>{const s=(v!=null?Math.round(v*f):0).toString().padStart(N,"0").slice(-N);return s.split("").map(Number);};
+  function draw(){
+    if(tast){m.innerHTML=`<div class="modal"><div class="mbox"><b>Zahl eingeben</b><input id="ti" class="name" inputmode="decimal" placeholder="z. B. ${nd?"11,2":"1990"}" value="${start!=null?fmt(start,dez):""}"><div class="err" id="te"></div><div style="display:flex;gap:8px"><button class="btn" id="ab">Abbrechen</button><button class="btn main" id="ok">Fertig</button></div>${grob?'<button class="btn" id="sw" style="min-height:36px;font-size:13px">Drehrad</button>':""}</div></div>`;
+      setTimeout(()=>{const t=$("ti");if(t)t.focus();},50);
+      $("ok").onclick=()=>{const raw=$("ti").value.trim().replace(/\s/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",",".");const v=parseFloat(raw);if(raw===""||isNaN(v)){$("te").textContent="Gib eine Zahl ein, z. B. "+(nd?"11,2":"1990");return;}m.innerHTML="";cb(v);};
+      $("ti").onkeydown=(e)=>{if(e.key==="Enter")$("ok").click();};
+    }else{
+      const dg=digits(start);
+      const r=(i)=>`<div class="rad" data-r="${i}"><div class="pad"></div>${[0,1,2,3,4,5,6,7,8,9].map(n=>`<div>${n}</div>`).join("")}<div class="pad"></div></div>`;
+      let w="";for(let i=0;i<N;i++){if(i===ni)w+=`<span class="komma">,</span>`;else if(ni===4&&i===1)w+=`<span class="komma">.</span>`;w+=r(i);}
+      m.innerHTML=`<div class="modal"><div class="mbox"><b>Zahl eingeben</b><div class="raeder"><div class="fenster"></div>${w}</div><div style="display:flex;gap:8px"><button class="btn" id="ab">Abbrechen</button><button class="btn main" id="ok">Fertig</button></div><button class="btn" id="sw" style="min-height:36px;font-size:13px">Tastatur</button></div></div>`;
+      const rs=[...m.querySelectorAll(".rad")];
+      const blass=()=>{const v=rs.map(x=>Math.round(x.scrollTop/50));let lead=true;rs.forEach((x,i)=>{if(i>=ni-1)lead=false;else if(v[i]!==0)lead=false;x.classList.toggle("blass",lead);});};
+      rs.forEach(x=>{x.scrollTop=dg[+x.dataset.r]*50;x.addEventListener("scroll",blass,{passive:true});});setTimeout(blass,30);
+      $("ok").onclick=()=>{const v=rs.map(x=>Math.round(x.scrollTop/50));const val=v.reduce((a,b)=>a*10+b,0)/f;m.innerHTML="";cb(val);};
+    }
+    $("ab").onclick=()=>{m.innerHTML="";};
+    if($("sw"))$("sw").onclick=()=>{tast=!tast;draw();};
+  }
+  draw();
+}
+
+/* ---------- Code-Seite ---------- */
+function rCode(el,st){
+  if(st<NST){
+    const p=stationPunkte(st);
+    el.innerHTML=kicker(st,"")+`<h1>Station ${st+1} geschafft!</h1><p>${p[0]} von ${p[1]} Punkten beim ersten Versuch.</p>
+    <div class="box">Weiter geht's mit ${st<NST-1?"Station "+(st+2)+": "+STATIONEN[st+1]:"dem Abschlusstest"}.</div>
+    <div class="box rot"><b>Achtung:</b> Wenn du die App schließt, ist dein Stand weg. Vorher oben rechts auf den Code-Knopf, <b>„Kopieren“</b> und dir den Code selbst schicken (Teams-Chat mit dir selbst oder Notizen). Später auf der Startseite <b>„Ich habe schon einen Code“</b> tippen und einfügen.</div>`;
+    fuss(`<button class="btn klein" id="zur" aria-label="Zurück">‹</button><button class="btn main" id="wei">Weiter</button>`);
+    $("zur").onclick=()=>geh(-1);$("wei").onclick=()=>geh(1);return;
+  }
+  const txt=codeText();
+  const titel=st===ST_TEST?"Test geschafft!":"★ Bohr-Diagnose geschafft!";
+  const pk=st===ST_TEST?`${testPunkte()[0]} von ${TESTN} Punkten im Test`:`${zusPunkte()[0]} von ${zusPunkte()[1]} Extrapunkten`;
+  el.innerHTML=kicker(st,"")+`<h1>${titel}</h1><p>${pk}</p>
+  <div class="box rot"><b>${st===ST_TEST?"Noch Zeit? Dann mach erst die ★ Bohr-Diagnose (Weiter) – du schickst nur einmal ganz am Ende ab. Sonst so:":"So schickst du deinen Code ab:"}</b><br>1. Tipp unten auf <b>„Kopieren“</b>.<br>2. Schließ die App und geh zurück zur Teams-Aufgabe.<br>3. Öffne dort das Formular <b>„Code senden“</b>, füg den Code ein und tipp auf <b>„Absenden“</b>.</div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center"><div class="codebox kurz" id="cb">${esc(txt)}</div><div style="background:#fff;border-radius:8px;padding:3px">${codeHtml(txt)}</div></div><div class="small" id="cs" style="min-height:18px"></div>`;
+  fuss(`<button class="btn main" id="kop">Kopieren</button><button class="btn" id="wei">Weiter</button>`);
+  $("kop").onclick=()=>kopiere(txt);
+  $("wei").onclick=()=>geh(1);
+}
+function zeigeCodeJederzeit(){
+  const m=$("modal");
+  if(!S.name){m.innerHTML=`<div class="modal"><div class="mbox"><b>Mein Code</b><p class="small">Gib zuerst auf der Startseite deinen Namen ein.</p><button class="btn" id="zu">OK</button></div></div>`;$("zu").onclick=()=>m.innerHTML="";return;}
+  const txt=codeText();
+  m.innerHTML=`<div class="modal"><div class="mbox"><b>Mein Code · ${standWort(bloeckeFertig())}</b><p class="small">Dein Zwischenstand. <b>„Kopieren“</b> und dir selbst schicken (Teams-Chat mit dir selbst oder Notizen) – damit machst du später weiter. Abgeschickt über „Code senden“ wird erst ganz am Ende.</p><div style="background:#fff;border-radius:8px;padding:6px;width:170px;margin:0 auto">${codeHtml(txt)}</div><div class="codebox kurz">${esc(txt)}</div><div class="small" id="cs"></div><div style="display:flex;gap:8px"><button class="btn" id="zu">Schließen</button><button class="btn main" id="kp">Kopieren</button></div></div></div>`;
+  $("zu").onclick=()=>m.innerHTML="";$("kp").onclick=()=>kopiere(txt);
+}
+function kopiere(t){
+  const ok=()=>{$("cs").textContent=(FLOW[S.pos].k==="code"&&FLOW[S.pos].st>=ST_TEST)||FLOW[S.pos].k==="ende"?"Kopiert – jetzt in der Teams-Aufgabe das Formular „Code senden“ öffnen und einfügen.":"Kopiert – jetzt dir selbst schicken (Teams-Chat mit dir selbst oder Notizen).";};
+  const alt=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();let r=false;try{r=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);if(r)ok();else $("cs").textContent="Kopieren ging nicht automatisch – halte den Finger auf die graue Zeile, wähle „Alles“ und „Kopieren“.";};
+  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,alt);}else alt();}catch(e){alt();}
+}
+function rEnde(el){
+  const rows=[...Array(NST).keys()].map(i=>{const p=stationPunkte(i);return [(i+1)+" "+STATIONEN[i],p[0],p[1]];});
+  const tp=testPunkte(),zp=zusPunkte();rows.push(["Abschlusstest",tp[0],tp[1]]);
+  const sum=rows.reduce((a,r)=>a+r[1],0),max=rows.reduce((a,r)=>a+r[2],0);
+  el.innerHTML=kicker(ST_ZUS,"")+`<div style="display:flex;justify-content:space-between;align-items:baseline"><h1>Ergebnisblatt</h1><span><b style="font-size:24px">${sum} / ${max}</b> <span class="small">${zp[0]?`+ ${zp[0]} ★`:""}</span></span></div><p class="small"><b>${esc(S.name)}</b> · ${minuten()} Minuten</p>
+  <div class="liste" style="gap:3px">${rows.map(r=>`<div class="bar"><span>${r[0]}</span><i><b style="width:${Math.round(100*r[1]/r[2])}%"></b></i><span>${r[1]}/${r[2]}</span></div>`).join("")}</div>
+  <div class="small">Dein letzter Code (falls du ihn noch nicht geschickt hast):</div><div class="codebox kurz" id="cb">${esc(codeText())}</div><div class="small" id="cs"></div>
+  <p class="small">Merke: <b>körnen · spannen · zentrieren · n = 1000 · v<sub>c</sub> ÷ (π · d) · kühlen · entgraten</b></p>`;
+  fuss(`<button class="btn klein" id="zur" aria-label="Zurück">‹</button><button class="btn main" id="kop">Code kopieren</button><button class="btn" id="neu" style="flex:0 0 auto">Neu starten</button>`);
+  $("zur").onclick=()=>geh(-1);$("kop").onclick=()=>kopiere(codeText());
+  $("neu").onclick=()=>{const m=$("modal");m.innerHTML=`<div class="modal"><div class="mbox"><b>Wirklich neu starten?</b><p class="small">Alle Antworten werden gelöscht. Herr Metz sieht im Code, dass du neu gestartet hast.</p><div style="display:flex;gap:8px"><button class="btn" id="ab">Abbrechen</button><button class="btn main" id="ja">Neu starten</button></div></div></div>`;
+    $("ab").onclick=()=>m.innerHTML="";$("ja").onclick=()=>{const r=S.restarts+1,n=S.name;S=neu();S.restarts=r;S.name=n;sichern();m.innerHTML="";render();};};
+}
+
+/* ---------- Farbwahl ---------- */
+const FARBEN=[["auto","Automatisch","linear-gradient(90deg,#fff 50%,#2a2a2c 50%)"],["hell","Hell","#ffffff"],["dunkel","Dunkel","#2a2a2c"],["gruen","Grün","#e4ede5"],["warm","Warm","#f3e6e1"],["blau","Blau","#e2eaf4"],["salbei","Salbei","#e1e7dc"],["sand","Sand","#eee4d2"],["lavendel","Lavendel","#e9e5f2"],["nacht","Nacht","#1a2333"]];
+function setFarbe(f){let a=f;if(f==="auto")a=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"auto-dunkel":"hell";document.documentElement.dataset.farbe=a;try{localStorage.setItem("lw-farbe-bohren",f);}catch(e){}}
+let farbe="auto";try{farbe=localStorage.getItem("lw-farbe-bohren")||"auto";}catch(e){}
+setFarbe(farbe);
+$("btnFarbe").onclick=()=>{const m=$("modal");
+  m.innerHTML=`<div class="modal"><div class="mbox"><b>Farbe wählen</b><div class="farben">${FARBEN.map(f=>`<button class="fk${f[0]===farbe?" sel":""}" data-f="${f[0]}"><span style="background:${f[2]}"></span>${f[1]}</button>`).join("")}</div><button class="btn" id="zu">Fertig</button></div></div>`;
+  m.querySelectorAll(".fk").forEach(b=>b.onclick=()=>{farbe=b.dataset.f;setFarbe(farbe);m.querySelectorAll(".fk").forEach(x=>x.classList.toggle("sel",x===b));});
+  $("zu").onclick=()=>m.innerHTML="";};
+
+/* ---------- Start ---------- */
+$("btnCode").onclick=zeigeCodeJederzeit;
+laden();
+render();
+
+</script>
+</body>
+</html>
